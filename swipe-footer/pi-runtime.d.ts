@@ -32,8 +32,13 @@ declare module "@earendil-works/pi-tui" {
 		handleViewportInput(data: string): unknown;
 	}
 
-	export function truncateToWidth(text: string, width: number, ellipsis?: string): string;
+	export function truncateToWidth(
+		text: string,
+		width: number,
+		ellipsis?: string,
+	): string;
 	export function visibleWidth(text: string): number;
+	export function wrapTextWithAnsi(text: string, width: number): string[];
 }
 
 declare module "@earendil-works/pi-coding-agent" {
@@ -57,20 +62,23 @@ declare module "@earendil-works/pi-coding-agent" {
 		sessionManager: {
 			getSessionName(): string | undefined;
 			getLeafId(): string | null;
-			getBranch(): Array<{ type: string; message: import("@earendil-works/pi-ai").AssistantMessage }>;
+			getBranch(): Array<{
+				type: string;
+				message: import("@earendil-works/pi-ai").AssistantMessage;
+			}>;
 		};
 		ui: {
 			setFooter(
 				factory:
 					| ((
-						tui: FooterContext,
-						theme: import("@earendil-works/pi-tui").Theme,
-						footerData: FooterData,
-					) => {
-						dispose?(): void;
-						invalidate(): void;
-						render(width: number): string[];
-					})
+							tui: FooterContext,
+							theme: import("@earendil-works/pi-tui").Theme,
+							footerData: FooterData,
+					  ) => {
+							dispose?(): void;
+							invalidate(): void;
+							render(width: number): string[];
+					  })
 					| undefined,
 			): void;
 			notify(message: string, level: "info" | "warning" | "error"): void;
@@ -82,7 +90,10 @@ declare module "@earendil-works/pi-coding-agent" {
 		on(event: string, handler: (...args: any[]) => unknown): void;
 		registerShortcut(
 			shortcut: string,
-			options: { description: string; handler: (ctx: ExtensionContext) => unknown },
+			options: {
+				description: string;
+				handler: (ctx: ExtensionContext) => unknown;
+			},
 		): void;
 		registerCommand(
 			name: string,

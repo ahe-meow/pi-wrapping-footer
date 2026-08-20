@@ -30,7 +30,7 @@ import type {
 	ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import type { Theme, TUI } from "@earendil-works/pi-tui";
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { registerZone, type FooterZone } from "./patch.ts";
 
 const PAGE_COUNT = 4;
@@ -61,18 +61,22 @@ const EMPTY_STATE: FooterState = {
 const fmt = (n: number): string =>
 	n < 1000 ? `${n}` : `${(n / 1000).toFixed(1)}k`;
 
-const TERMINAL_SEQUENCE_RE = /\u001b\][^\u0007]*(?:\u0007|\u001b\\)|\u001b\[[0-?]*[ -/]*[@-~]/g;
+const TERMINAL_SEQUENCE_RE =
+	/\u001b\][^\u0007]*(?:\u0007|\u001b\\)|\u001b\[[0-?]*[ -/]*[@-~]/g;
 
 function safeText(value: string): string {
 	return value
-.replace(TERMINAL_SEQUENCE_RE, "")
-.replace(/[\u0000-\u001f\u007f-\u009f]/g, "");
+		.replace(TERMINAL_SEQUENCE_RE, "")
+		.replace(/[\u0000-\u001f\u007f-\u009f]/g, "");
 }
 
 function shortCwd(cwd: string): string {
 	const cleanCwd = safeText(cwd);
 	const home = safeText(process.env.HOME ?? "");
-	const out = home && cleanCwd.startsWith(home) ? `~${cleanCwd.slice(home.length)}` : cleanCwd;
+	const out =
+		home && cleanCwd.startsWith(home)
+			? `~${cleanCwd.slice(home.length)}`
+			: cleanCwd;
 	return out || "~";
 }
 
@@ -150,7 +154,6 @@ export default function (pi: ExtensionAPI): void {
 			}
 			default: {
 				const joined = state.statuses
-					.slice(0, 3)
 					.map(([k, v]) => `${safeText(k)}: ${safeText(v)}`)
 					.join(t.fg("muted", " · "));
 				const base = joined || t.fg("dim", "no extension statuses");
@@ -190,8 +193,22 @@ export default function (pi: ExtensionAPI): void {
 				? `${safeText(c.model.provider)}/${safeText(c.model.id)}`
 				: "no-model";
 
+			const renderLines = (width: number): string[] => {
+				if (!theme) return [""];
+				refreshState(footerData);
+				const safeWidth = Math.max(1, width);
+				const contentLines = wrapTextWithAnsi(pageContent(page), safeWidth);
+				const pager = theme.fg("accent", `◀ ${page + 1}/${PAGE_COUNT} ▶`);
+				const pagerWidth = visibleWidth(pager);
+				const firstContentLine = contentLines[0] ?? "";
+				const combinedWidth = visibleWidth(firstContentLine) + pagerWidth + 1;
+				return contentLines.length === 1 && combinedWidth <= safeWidth
+					? [firstContentLine + " ".repeat(safeWidth - combinedWidth) + " " + pager]
+					: [...contentLines, ...wrapTextWithAnsi(pager, safeWidth)];
+			};
+
 			const zone: FooterZone = {
-				height: () => 1,
+				height: () => renderLines(t.terminal.columns).length,
 				onTap: (x, cols) => navigate(x < cols / 2 ? -1 : 1),
 				onWheel: (dir) => navigate(dir),
 				onSwipe: (dx) => navigate(dx < 0 ? 1 : -1),
@@ -208,18 +225,7 @@ export default function (pi: ExtensionAPI): void {
 					theme = undefined;
 				},
 				invalidate: () => {},
-				render: (width: number): string[] => {
-					if (!theme) return [""];
-					refreshState(footerData);
-					const content = pageContent(page);
-					const pager = theme.fg("accent", `◀ ${page + 1}/${PAGE_COUNT} ▶`);
-					const pagerW = visibleWidth(pager);
-					const avail = Math.max(1, width - pagerW - 2);
-					const truncated = truncateToWidth(content, avail, "");
-					const pad = Math.max(1, width - visibleWidth(truncated) - pagerW - 1);
-					const line = truncated + " ".repeat(pad) + " " + pager;
-					return [truncateToWidth(line, Math.max(0, width), "")];
-				},
+				render: renderLines,
 			};
 		});
 	};

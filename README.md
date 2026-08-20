@@ -6,7 +6,7 @@ Pi's fullscreen TUI already reports touch scrolling as terminal mouse/wheel inpu
 
 ## What it shows
 
-The footer cycles through four pages:
+The footer cycles through four pages. On narrow screens, each page wraps into multiple footer rows instead of truncating content; the page indicator gets its own row when needed.
 
 1. Active model, thinking level, and session name
 2. Git branch and working directory
@@ -15,14 +15,14 @@ The footer cycles through four pages:
 
 ## Controls
 
-- Tap the left half of the footer: previous page
-- Tap the right half: next page
+- Tap any footer row's left half: previous page
+- Tap any footer row's right half: next page
 - Scroll over the footer: previous/next page
 - Drag left/right: page navigation in terminals that report mouse motion
 - `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
 - `/swipe-footer`: toggle the custom footer
 
-The page indicator (`◀ 1/4 ▶`) remains visible.
+The extension expands the footer height when wrapping is needed. All rendered footer rows stay within the terminal width, and all extension statuses are shown.
 
 ## Install with Pi
 
@@ -70,7 +70,7 @@ Or restart Pi.
 
 Termux commonly translates touch scrolling into wheel events, so scrolling over the footer flips pages. Tap input also works. Horizontal drag support depends on the terminal emulator reporting mouse-motion events; Termux may translate touch movement to scrolling instead.
 
-Only the final footer row is intercepted. Conversation-area input keeps Pi's normal behavior, and focused overlays keep their input.
+All rendered footer rows are touchable. Conversation-area input keeps Pi's normal behavior, and focused overlays keep their input.
 
 ## Compatibility note
 

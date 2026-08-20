@@ -1,6 +1,6 @@
 # Swipe Footer for Pi
 
-A Pi extension that turns the footer into a four-page status bar.
+A narrow terminal no longer loses the end of a page. Each page wraps into multiple footer rows, and the page indicator moves to its own row when the content needs wrapping. The footer hotzone expands with the rendered height, so every row remains touchable.
 
 ## Pages
 
@@ -11,14 +11,14 @@ A Pi extension that turns the footer into a four-page status bar.
 
 ## Controls
 
-- Tap the left half of the footer: previous page
-- Tap the right half: next page
+- Tap any footer row's left half: previous page
+- Tap any footer row's right half: next page
 - Scroll over the footer: previous/next page
 - Drag left/right: page navigation in terminals that emit mouse-motion events
 - `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
 - `/swipe-footer`: toggle the custom footer
 
-The page indicator (`◀ 1/4 ▶`) is always visible.
+The page indicator (`◀ 1/4 ▶`) is always visible on its own row when the page content wraps.
 
 ## Install with Pi
 
@@ -55,11 +55,15 @@ Then restart Pi or run:
 /reload
 ```
 
+## Narrow screens
+
+Pages wrap into multiple footer rows instead of truncating content. The page indicator gets its own row when needed, and all extension statuses are included. The touch hotzone follows the expanded footer height.
+
 ## Termux behavior
 
 Pi's fullscreen TUI enables SGR mouse reporting. In Termux, touch scrolling is reported as wheel input, so scrolling over the footer flips pages. Tap input also works. Horizontal drag motion depends on the terminal emulator; desktop terminals that report mouse motion support it, while Termux may translate touch movement to scrolling instead.
 
-The extension only intercepts mouse events on the final footer row. Mouse input in the conversation area remains Pi's normal selection and scrolling behavior. Focused overlays keep their input.
+The extension only intercepts mouse events on the rendered footer rows. Mouse input in the conversation area remains Pi's normal selection and scrolling behavior. Focused overlays keep their input.
 
 ## Compatibility
 
