@@ -1,0 +1,64 @@
+# Pi Swipe Footer
+
+A Pi agent extension that makes the footer a touch-navigable, four-page status bar.
+
+Pi's fullscreen TUI already reports touch scrolling as terminal mouse/wheel input in Termux. This extension routes input that lands on the footer while leaving the conversation area's normal scrolling and text selection unchanged.
+
+## What it shows
+
+The footer cycles through four pages:
+
+1. Active model, thinking level, and session name
+2. Git branch and working directory
+3. Input/output tokens, cost, and context usage
+4. Extension statuses from `ctx.ui.setStatus()` and available providers
+
+## Controls
+
+- Tap the left half of the footer: previous page
+- Tap the right half: next page
+- Scroll over the footer: previous/next page
+- Drag left/right: page navigation in terminals that report mouse motion
+- `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
+- `/swipe-footer`: toggle the custom footer
+
+The page indicator (`◀ 1/4 ▶`) remains visible.
+
+## Install
+
+Copy the extension into Pi's global extension directory:
+
+```bash
+mkdir -p ~/.pi/agent/extensions
+cp -R swipe-footer ~/.pi/agent/extensions/
+```
+
+Reload Pi:
+
+```text
+/reload
+```
+
+Or restart Pi.
+
+## Termux
+
+Termux commonly translates touch scrolling into wheel events, so scrolling over the footer flips pages. Tap input also works. Horizontal drag support depends on the terminal emulator reporting mouse-motion events; Termux may translate touch movement to scrolling instead.
+
+Only the final footer row is intercepted. Conversation-area input keeps Pi's normal behavior, and focused overlays keep their input.
+
+## Compatibility note
+
+Pi currently consumes mouse events before extension components receive them. The extension therefore wraps the internal `TuiAltScreen` viewport handler at runtime. The patch is guarded with `Symbol.for()` and remains safe across `/reload`, but it may need adjustment if Pi changes that internal method.
+
+## Layout
+
+```text
+pi
+├── swipe-footer/
+│   ├── index.ts          # Extension entry point and paged footer
+│   ├── patch.ts          # SGR mouse/touch routing
+│   ├── pi-runtime.d.ts   # Local editor-only type declarations
+│   └── README.md         # Extension-specific notes
+└── README.md             # Project documentation
+```
