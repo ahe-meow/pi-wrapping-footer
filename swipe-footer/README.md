@@ -34,6 +34,13 @@ Then run `/reload` or restart Pi. Update it later with:
 pi update --extensions
 ```
 
+If npm reports a cache `ENOENT` error, use a fresh cache:
+
+```bash
+mkdir -p ~/.cache/pi-npm
+npm_config_cache="$HOME/.cache/pi-npm" pi install git:github.com/ahe-meow/pi-wrapping-footer
+```
+
 ## Manual install
 
 Global installation:

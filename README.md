@@ -44,6 +44,13 @@ Update installed packages later with:
 pi update --extensions
 ```
 
+If npm reports a cache `ENOENT` error, keep the existing cache and use a fresh one for Pi:
+
+```bash
+mkdir -p ~/.cache/pi-npm
+npm_config_cache="$HOME/.cache/pi-npm" pi install git:github.com/ahe-meow/pi-wrapping-footer
+```
+
 ## Manual install
 
 ```bash
