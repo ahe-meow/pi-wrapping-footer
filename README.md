@@ -24,9 +24,27 @@ The footer cycles through four pages:
 
 The page indicator (`◀ 1/4 ▶`) remains visible.
 
-## Install
+## Install with Pi
 
-Copy the extension into Pi's global extension directory:
+Install the GitHub package through Pi:
+
+```bash
+pi install git:github.com/ahe-meow/pi-wrapping-footer
+```
+
+Then reload Pi:
+
+```text
+/reload
+```
+
+Update installed packages later with:
+
+```bash
+pi update --extensions
+```
+
+## Manual install
 
 ```bash
 mkdir -p ~/.pi/agent/extensions

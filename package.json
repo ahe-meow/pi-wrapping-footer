@@ -1,0 +1,15 @@
+{
+  "name": "pi-swipe-footer",
+  "version": "0.1.0",
+  "description": "A touch-navigable paged footer extension for Pi",
+  "keywords": ["pi-package", "pi", "extension", "termux", "tui"],
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./swipe-footer/index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  }
+}

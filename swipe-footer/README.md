@@ -20,7 +20,21 @@ A Pi extension that turns the footer into a four-page status bar.
 
 The page indicator (`◀ 1/4 ▶`) is always visible.
 
-## Install
+## Install with Pi
+
+Install this repository as a Pi package:
+
+```bash
+pi install git:github.com/ahe-meow/pi-wrapping-footer
+```
+
+Then run `/reload` or restart Pi. Update it later with:
+
+```bash
+pi update --extensions
+```
+
+## Manual install
 
 Global installation:
 
