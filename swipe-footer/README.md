@@ -4,10 +4,12 @@ A narrow terminal no longer loses the end of a page. Each page wraps into multip
 
 ## Pages
 
+The footer has three base pages plus one page per extension status. With no statuses, it keeps one placeholder extension page.
+
 1. Model, thinking level, session name
 2. Git branch and working directory
 3. Input/output tokens, cost, context usage
-4. `setStatus()` entries and available providers
+4+. One page per `setStatus()` entry, with available providers
 
 ## Controls
 
@@ -18,7 +20,7 @@ A narrow terminal no longer loses the end of a page. Each page wraps into multip
 - `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
 - `/swipe-footer`: toggle the custom footer
 
-The page indicator (`◀ 1/4 ▶`) is always visible on its own row when the page content wraps.
+The page indicator (`◀ 1/N ▶`) is always visible on its own row when the page content wraps.
 
 ## Install with Pi
 
@@ -57,7 +59,7 @@ Then restart Pi or run:
 
 ## Narrow screens
 
-Pages wrap into multiple footer rows instead of truncating content. The page indicator gets its own row when needed, and all extension statuses are included. The touch hotzone follows the expanded footer height.
+Pages wrap into multiple footer rows instead of truncating content. The page indicator gets its own row when needed, and each extension status is shown on its own page. The touch hotzone follows the expanded footer height.
 
 ## Termux behavior
 

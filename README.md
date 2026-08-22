@@ -1,17 +1,17 @@
 # Pi Swipe Footer
 
-A Pi agent extension that makes the footer a touch-navigable, four-page status bar.
+A Pi agent extension that makes the footer a touch-navigable set of three base pages plus one page per extension status.
 
 Pi's fullscreen TUI already reports touch scrolling as terminal mouse/wheel input in Termux. This extension routes input that lands on the footer while leaving the conversation area's normal scrolling and text selection unchanged.
 
 ## What it shows
 
-The footer cycles through four pages. On narrow screens, each page wraps into multiple footer rows instead of truncating content; the page indicator gets its own row when needed.
+The footer cycles through three base pages plus one page per extension status. With no extension statuses, it keeps one placeholder extension page. On narrow screens, each page wraps into multiple footer rows instead of truncating content; the page indicator gets its own row when needed.
 
 1. Active model, thinking level, and session name
 2. Git branch and working directory
 3. Input/output tokens, cost, and context usage
-4. Extension statuses from `ctx.ui.setStatus()` and available providers
+4+. One page per extension status from `ctx.ui.setStatus()`, with available providers
 
 ## Controls
 
@@ -22,7 +22,7 @@ The footer cycles through four pages. On narrow screens, each page wraps into mu
 - `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
 - `/swipe-footer`: toggle the custom footer
 
-The extension expands the footer height when wrapping is needed. All rendered footer rows stay within the terminal width, and all extension statuses are shown.
+The extension expands the footer height when wrapping is needed. All rendered footer rows stay within the terminal width, and each extension status is shown on its own page.
 
 ## Install with Pi
 

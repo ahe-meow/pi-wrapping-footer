@@ -3,13 +3,13 @@
 /**
  * Paged footer with touch/swipe navigation.
  *
- * Replaces pi's footer with a 4-page status bar. Flip pages to browse more
- * info than fits on one line:
+ * Replaces pi's footer with three base pages plus one page per extension
+ * status. Flip pages to browse more info than fits on one line:
  *
  *   1. model · thinking level · session
  *   2. git branch · cwd
  *   3. tokens ↑/↓ · cost · context usage
- *   4. extension statuses · providers
+ *   4+. one extension status per page · providers
  *
  * Interactions:
  *   - Touch/mouse (TUI fullscreen mode, terminals with SGR mouse — Termux yes):
@@ -32,8 +32,6 @@ import type {
 import type { Theme, TUI } from "@earendil-works/pi-tui";
 import { visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { registerZone, type FooterZone } from "./patch.ts";
-
-const PAGE_COUNT = 4;
 
 /** Session-bound data refreshed on events / each render. */
 interface FooterState {
@@ -93,10 +91,12 @@ export default function (pi: ExtensionAPI): void {
 	let tokens = { input: 0, output: 0, cost: 0 };
 
 	const state: FooterState = { ...EMPTY_STATE };
+	const pageCount = (): number => 3 + Math.max(1, state.statuses.length);
 
 	const navigate = (delta: number): void => {
 		if (!enabled) return;
-		page = (page + delta + PAGE_COUNT) % PAGE_COUNT;
+		const totalPages = pageCount();
+		page = (page + delta + totalPages) % totalPages;
 		tui?.requestRender();
 	};
 
@@ -153,10 +153,10 @@ export default function (pi: ExtensionAPI): void {
 				);
 			}
 			default: {
-				const joined = state.statuses
-					.map(([k, v]) => `${safeText(k)}: ${safeText(v)}`)
-					.join(t.fg("muted", " · "));
-				const base = joined || t.fg("dim", "no extension statuses");
+				const status = state.statuses[idx - 3];
+				const base = status
+					? `${safeText(status[0])}: ${safeText(status[1])}`
+					: t.fg("dim", "no extension statuses");
 				return (
 					base +
 					t.fg(
@@ -196,9 +196,11 @@ export default function (pi: ExtensionAPI): void {
 			const renderLines = (width: number): string[] => {
 				if (!theme) return [""];
 				refreshState(footerData);
+				const totalPages = pageCount();
+				page = Math.min(page, totalPages - 1);
 				const safeWidth = Math.max(1, width);
 				const contentLines = wrapTextWithAnsi(pageContent(page), safeWidth);
-				const pager = theme.fg("accent", `◀ ${page + 1}/${PAGE_COUNT} ▶`);
+				const pager = theme.fg("accent", `◀ ${page + 1}/${totalPages} ▶`);
 				const pagerWidth = visibleWidth(pager);
 				const firstContentLine = contentLines[0] ?? "";
 				const combinedWidth = visibleWidth(firstContentLine) + pagerWidth + 1;
