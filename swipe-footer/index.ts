@@ -9,7 +9,7 @@
  *   1. model · thinking level · session
  *   2. git branch · cwd
  *   3. tokens ↑/↓ · cost · context usage
- *   4+. one extension status per page · providers
+ *   4+. one extension status per page
  *
  * Interactions:
  *   - Touch/mouse (TUI fullscreen mode, terminals with SGR mouse — Termux yes):
@@ -18,7 +18,7 @@
  *       · two-finger scroll over the footer → flip pages (Termux wheel)
  *       · drag left/right over the footer → flip pages (desktop terminals)
  *   - Keyboard: Ctrl+Shift+← / Ctrl+Shift+→
- *   - Command: /swipe-footer toggles it
+ * Command: /swipe-footer toggles paged/unpaged rendering
  *
  * Touch requires the runtime patch in ./patch.ts (pi's TUI otherwise consumes
  * all mouse events for selection/scrollbar). Keyboard + pages work everywhere.
@@ -42,7 +42,6 @@ interface FooterState {
 	branch: string | null;
 	cwd: string;
 	statuses: Array<[string, string]>;
-	providers: number;
 }
 
 const EMPTY_STATE: FooterState = {
@@ -53,7 +52,6 @@ const EMPTY_STATE: FooterState = {
 	branch: null,
 	cwd: "",
 	statuses: [],
-	providers: 0,
 };
 
 const fmt = (n: number): string =>
@@ -79,12 +77,16 @@ function shortCwd(cwd: string): string {
 }
 
 export default function (pi: ExtensionAPI): void {
-	let enabled = true;
+	let paged = true;
 	let ctx: ExtensionContext | undefined;
 	let tui: TUI | undefined;
 	let theme: Theme | undefined;
 	let page = 0;
 	let unregisterZone: (() => void) | undefined;
+	let updateInteraction: (() => void) | undefined;
+
+	const wrapFooterText = (text: string, width: number): string[] =>
+		wrapTextWithAnsi(text, width);
 
 	// Token stats cache, invalidated when the session leaf moves.
 	let tokenLeaf = "";
@@ -94,7 +96,7 @@ export default function (pi: ExtensionAPI): void {
 	const pageCount = (): number => 3 + Math.max(1, state.statuses.length);
 
 	const navigate = (delta: number): void => {
-		if (!enabled) return;
+		if (!paged) return;
 		const totalPages = pageCount();
 		page = (page + delta + totalPages) % totalPages;
 		tui?.requestRender();
@@ -157,13 +159,7 @@ export default function (pi: ExtensionAPI): void {
 				const base = status
 					? `${safeText(status[0])}: ${safeText(status[1])}`
 					: t.fg("dim", "no extension statuses");
-				return (
-					base +
-					t.fg(
-						"dim",
-						` · ${state.providers} provider${state.providers === 1 ? "" : "s"}`,
-					)
-				);
+				return base;
 			}
 		}
 	};
@@ -172,16 +168,14 @@ export default function (pi: ExtensionAPI): void {
 	const refreshState = (footerData: {
 		getGitBranch(): string | null;
 		getExtensionStatuses(): ReadonlyMap<string, string>;
-		getAvailableProviderCount(): number;
 	}): void => {
 		state.branch = footerData.getGitBranch();
 		state.statuses = [...footerData.getExtensionStatuses().entries()];
-		state.providers = footerData.getAvailableProviderCount();
 	};
 
 	const installFooter = (): void => {
 		const c = ctx;
-		if (!c || !enabled || c.mode !== "tui") return;
+		if (!c || c.mode !== "tui") return;
 		c.ui.setFooter((t, th, footerData) => {
 			tui = t;
 			theme = th;
@@ -199,14 +193,19 @@ export default function (pi: ExtensionAPI): void {
 				const totalPages = pageCount();
 				page = Math.min(page, totalPages - 1);
 				const safeWidth = Math.max(1, width);
-				const contentLines = wrapTextWithAnsi(pageContent(page), safeWidth);
+				const contentLines = paged
+					? wrapFooterText(pageContent(page), safeWidth)
+					: Array.from({ length: totalPages }, (_, idx) =>
+							wrapFooterText(pageContent(idx), safeWidth),
+						).flat();
+				if (!paged) return contentLines;
 				const pager = theme.fg("accent", `◀ ${page + 1}/${totalPages} ▶`);
 				const pagerWidth = visibleWidth(pager);
 				const firstContentLine = contentLines[0] ?? "";
 				const combinedWidth = visibleWidth(firstContentLine) + pagerWidth + 1;
 				return contentLines.length === 1 && combinedWidth <= safeWidth
 					? [firstContentLine + " ".repeat(safeWidth - combinedWidth) + " " + pager]
-					: [...contentLines, ...wrapTextWithAnsi(pager, safeWidth)];
+					: [...contentLines, ...wrapFooterText(pager, safeWidth)];
 			};
 
 			const zone: FooterZone = {
@@ -215,7 +214,18 @@ export default function (pi: ExtensionAPI): void {
 				onWheel: (dir) => navigate(dir),
 				onSwipe: (dx) => navigate(dx < 0 ? 1 : -1),
 			};
-			unregisterZone = registerZone(zone);
+			let activeZone: FooterZone | undefined;
+			updateInteraction = () => {
+				if (paged && !activeZone) {
+					activeZone = zone;
+					unregisterZone = registerZone(zone);
+				} else if (!paged && activeZone) {
+					unregisterZone?.();
+					unregisterZone = undefined;
+					activeZone = undefined;
+				}
+			};
+			updateInteraction();
 			const unsubBranch = footerData.onBranchChange(() => t.requestRender());
 
 			return {
@@ -225,6 +235,7 @@ export default function (pi: ExtensionAPI): void {
 					unregisterZone = undefined;
 					tui = undefined;
 					theme = undefined;
+					updateInteraction = undefined;
 				},
 				invalidate: () => {},
 				render: renderLines,
@@ -271,16 +282,13 @@ export default function (pi: ExtensionAPI): void {
 	});
 
 	pi.registerCommand("swipe-footer", {
-		description: "Toggle the paged footer",
+		description: "Toggle paged or unpaged wrapped footer",
 		handler: (_args, c) => {
-			enabled = !enabled;
-			if (enabled) {
-				ctx = c;
-				installFooter();
-			} else {
-				c.ui.setFooter(undefined);
-			}
-			c.ui.notify(`Paged footer ${enabled ? "enabled" : "disabled"}`, "info");
+			paged = !paged;
+			ctx = c;
+			updateInteraction?.();
+			tui?.requestRender();
+			c.ui.notify(`Paged footer ${paged ? "enabled" : "disabled"}`, "info");
 		},
 	});
 }

@@ -11,7 +11,7 @@ The footer cycles through three base pages plus one page per extension status. W
 1. Active model, thinking level, and session name
 2. Git branch and working directory
 3. Input/output tokens, cost, and context usage
-4+. One page per extension status from `ctx.ui.setStatus()`, with available providers
+4+. One page per extension status from `ctx.ui.setStatus()`
 
 ## Controls
 
@@ -20,9 +20,9 @@ The footer cycles through three base pages plus one page per extension status. W
 - Scroll over the footer: previous/next page
 - Drag left/right: page navigation in terminals that report mouse motion
 - `Ctrl+Shift+Left` / `Ctrl+Shift+Right`: keyboard fallback
-- `/swipe-footer`: toggle the custom footer
+- `/swipe-footer`: toggle between paged and unpaged wrapped custom footer modes
 
-The extension expands the footer height when wrapping is needed. All rendered footer rows stay within the terminal width, and each extension status is shown on its own page.
+The `/swipe-footer` command switches between paged navigation and an unpaged view. Both modes keep the custom footer installed and wrap complete content to the terminal width; unpaged mode hides the pager and touch hotzone.
 
 ## Install with Pi
 
@@ -70,7 +70,7 @@ Or restart Pi.
 
 Termux commonly translates touch scrolling into wheel events, so scrolling over the footer flips pages. Tap input also works. Horizontal drag support depends on the terminal emulator reporting mouse-motion events; Termux may translate touch movement to scrolling instead.
 
-All rendered footer rows are touchable. Conversation-area input keeps Pi's normal behavior, and focused overlays keep their input.
+In paged mode, all rendered footer rows are touchable. Unpaged mode has no touch hotzone. Conversation-area input keeps Pi's normal behavior, and focused overlays keep their input.
 
 ## Compatibility note
 

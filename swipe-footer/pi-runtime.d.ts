@@ -45,7 +45,6 @@ declare module "@earendil-works/pi-coding-agent" {
 	interface FooterData {
 		getGitBranch(): string | null;
 		getExtensionStatuses(): ReadonlyMap<string, string>;
-		getAvailableProviderCount(): number;
 		onBranchChange(callback: () => void): () => void;
 	}
 
